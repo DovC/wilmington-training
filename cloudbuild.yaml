@@ -1,0 +1,20 @@
+# Auto-deploy: every push to main builds the app and deploys it to Cloud Run.
+# Wired up by a Cloud Build trigger (see AUTO_DEPLOY.md).
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "gcr.io/$PROJECT_ID/wilmington-training:$COMMIT_SHA", "-t", "gcr.io/$PROJECT_ID/wilmington-training:latest", "."]
+  - name: gcr.io/cloud-builders/docker
+    args: ["push", "--all-tags", "gcr.io/$PROJECT_ID/wilmington-training"]
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - wilmington-training
+      - --image=gcr.io/$PROJECT_ID/wilmington-training:$COMMIT_SHA
+      - --region=us-east1
+      - --platform=managed
+images:
+  - gcr.io/$PROJECT_ID/wilmington-training:$COMMIT_SHA
+options:
+  logging: CLOUD_LOGGING_ONLY

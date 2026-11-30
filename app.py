@@ -31,218 +31,222 @@ except Exception as e:
     USE_FIRESTORE = False
     LOCAL_DATA = {}
 
+# Each season's logged workouts live in their own Firestore collection,
+# so last season's logs stay intact and don't appear on the new plan.
+WORKOUTS_COLLECTION = os.getenv('WORKOUTS_COLLECTION', 'workouts_2027')
+
 # Training plan data structure
 TRAINING_PLAN = {
-    "race_date": "2026-02-28",
-    "goal": "Sub 1:50:00 (8:24/mile pace)",
+    "race_date": "2027-02-27",
+    "goal": "1:46-1:47 (8:05-8:10/mile pace); B goal sub-1:48",
     "race_name": "Wilmington Half Marathon",
     "weeks": [
         {
             "week_num": 1,
-            "dates": "Dec 1-7",
-            "total_miles": 27,
-            "num_runs": 5,
+            "dates": "Nov 30-Dec 6",
+            "total_miles": 23.5,
+            "num_runs": 4,
             "phase": "BASE BUILDING",
             "workouts": [
-                {"day": "Mon 12/1", "workout": "6 mi Easy (9:45-10:00)", "day_type": "DAY 1", "miles": 6},
-                {"day": "Tue 12/2", "workout": "5 mi Easy + 4 strides", "day_type": "DAY 2", "miles": 5},
-                {"day": "Wed 12/3", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Thu 12/4", "workout": "5 mi Easy", "day_type": "DAY 1", "miles": 5},
-                {"day": "Fri 12/5", "workout": "5 mi Easy", "day_type": "DAY 2", "miles": 5},
-                {"day": "Sat 12/6", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Sun 12/7", "workout": "6 mi Easy", "day_type": "DAY 1", "miles": 6}
+                {"day": "Mon 11/30", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Tue 12/1", "workout": "5 mi Easy + 4 strides", "day_type": "DAY 1", "miles": 5},
+                {"day": "Wed 12/2", "workout": "6.5 mi Threshold (2 mi WU + 3x1 mi @ 8:05-8:15 w/ 60s jog + 1 mi CD). Start reps at 8:15", "day_type": "DAY 2", "miles": 6.5},
+                {"day": "Thu 12/3", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Fri 12/4", "workout": "4 mi Easy (short, long run tomorrow)", "day_type": "DAY 1", "miles": 4},
+                {"day": "Sat 12/5", "workout": "8 mi Long Run Easy", "day_type": "DAY 2", "miles": 8},
+                {"day": "Sun 12/6", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0}
             ]
         },
         {
             "week_num": 2,
-            "dates": "Dec 8-14",
-            "total_miles": 30,
+            "dates": "Dec 7-13",
+            "total_miles": 27.5,
             "num_runs": 5,
             "phase": "BASE BUILDING",
             "workouts": [
-                {"day": "Mon 12/8", "workout": "5 mi Easy", "day_type": "DAY 2", "miles": 5},
-                {"day": "Tue 12/9", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Wed 12/10", "workout": "6 mi Tempo (2 mi WU + 3 mi @ 8:05-8:15 + 1 mi CD)", "day_type": "DAY 1", "miles": 6},
-                {"day": "Thu 12/11", "workout": "5 mi Easy + 4 strides", "day_type": "DAY 2", "miles": 5},
-                {"day": "Fri 12/12", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Sat 12/13", "workout": "5 mi Easy", "day_type": "DAY 1", "miles": 5},
-                {"day": "Sun 12/14", "workout": "9 mi Long Run Easy", "day_type": "DAY 2", "miles": 9}
+                {"day": "Mon 12/7", "workout": "4 mi Easy", "day_type": "DAY 1", "miles": 4},
+                {"day": "Tue 12/8", "workout": "6.5 mi Intervals (2 mi WU + 6x800m @ 3:41-3:49 w/ 400m jog + 1.5 mi CD)", "day_type": "DAY 2", "miles": 6.5},
+                {"day": "Wed 12/9", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Thu 12/10", "workout": "5 mi Easy + 6 strides", "day_type": "DAY 1", "miles": 5},
+                {"day": "Fri 12/11", "workout": "3 mi Recovery (easy, 9:45+)", "day_type": "DAY 2", "miles": 3},
+                {"day": "Sat 12/12", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Sun 12/13", "workout": "9 mi Long Run Easy", "day_type": "DAY 1", "miles": 9}
             ]
         },
         {
             "week_num": 3,
-            "dates": "Dec 15-21",
-            "total_miles": 31,
-            "num_runs": 4,
+            "dates": "Dec 14-20",
+            "total_miles": 30,
+            "num_runs": 5,
             "phase": "BASE BUILDING",
             "workouts": [
-                {"day": "Mon 12/15", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Tue 12/16", "workout": "7 mi Easy", "day_type": "DAY 1", "miles": 7},
-                {"day": "Wed 12/17", "workout": "7 mi Intervals (2 mi WU + 6x800m @ 7:30-7:40 w/ 400m jog + 1 mi CD)", "day_type": "DAY 2", "miles": 7},
-                {"day": "Thu 12/18", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Fri 12/19", "workout": "7 mi Easy + 6 strides", "day_type": "DAY 1", "miles": 7},
-                {"day": "Sat 12/20", "workout": "10 mi Long Run", "day_type": "DAY 2", "miles": 10},
-                {"day": "Sun 12/21", "workout": "REST", "day_type": "DAY 3", "miles": 0}
+                {"day": "Mon 12/14", "workout": "4 mi Recovery (easy, 9:45+)", "day_type": "DAY 2", "miles": 4},
+                {"day": "Tue 12/15", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Wed 12/16", "workout": "7 mi Threshold (2 mi WU + 4x1 mi @ 8:05-8:15 w/ 60s jog + 1 mi CD)", "day_type": "DAY 1", "miles": 7},
+                {"day": "Thu 12/17", "workout": "6 mi Easy + 6 strides", "day_type": "DAY 2", "miles": 6},
+                {"day": "Fri 12/18", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Sat 12/19", "workout": "10 mi Long Run Easy", "day_type": "DAY 1", "miles": 10},
+                {"day": "Sun 12/20", "workout": "3 mi Recovery (easy, 9:45+)", "day_type": "DAY 2", "miles": 3}
             ]
         },
         {
             "week_num": 4,
-            "dates": "Dec 22-28",
-            "total_miles": 30,
-            "num_runs": 5,
-            "phase": "BASE BUILDING (RECOVERY)",
+            "dates": "Dec 21-27",
+            "total_miles": 25,
+            "num_runs": 4,
+            "phase": "CUTBACK",
             "workouts": [
-                {"day": "Mon 12/22", "workout": "6 mi Easy", "day_type": "DAY 1", "miles": 6},
-                {"day": "Tue 12/23", "workout": "5 mi Easy", "day_type": "DAY 2", "miles": 5},
-                {"day": "Wed 12/24", "workout": "REST (Christmas Eve)", "day_type": "DAY 3", "miles": 0},
-                {"day": "Thu 12/25", "workout": "6 mi Easy + 4 strides (Christmas)", "day_type": "DAY 1", "miles": 6},
-                {"day": "Fri 12/26", "workout": "3 mi Easy", "day_type": "DAY 2", "miles": 3},
-                {"day": "Sat 12/27", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Sun 12/28", "workout": "10 mi Long Run Easy", "day_type": "DAY 1", "miles": 10}
+                {"day": "Mon 12/21", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Tue 12/22", "workout": "6 mi Easy + 6 strides", "day_type": "DAY 1", "miles": 6},
+                {"day": "Wed 12/23", "workout": "6 mi Tempo (2 mi WU + 3 mi continuous @ 8:05-8:15 + 1 mi CD)", "day_type": "DAY 2", "miles": 6},
+                {"day": "Thu 12/24", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Fri 12/25", "workout": "4 mi Easy", "day_type": "DAY 1", "miles": 4},
+                {"day": "Sat 12/26", "workout": "9 mi Long Run Easy", "day_type": "DAY 2", "miles": 9},
+                {"day": "Sun 12/27", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0}
             ]
         },
         {
             "week_num": 5,
-            "dates": "Dec 29-Jan 4",
-            "total_miles": 35,
+            "dates": "Dec 28-Jan 3",
+            "total_miles": 33,
             "num_runs": 5,
-            "phase": "EARLY QUALITY",
+            "phase": "BUILD",
             "workouts": [
-                {"day": "Mon 12/29", "workout": "6 mi Easy", "day_type": "DAY 2", "miles": 6},
-                {"day": "Tue 12/30", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Wed 12/31", "workout": "7 mi Tempo (2 mi WU + 4 mi @ 8:05-8:15 + 1 mi CD)", "day_type": "DAY 1", "miles": 7},
-                {"day": "Thu 1/1", "workout": "5 mi Easy (New Year's Day)", "day_type": "DAY 2", "miles": 5},
-                {"day": "Fri 1/2", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Sat 1/3", "workout": "6 mi Easy + 6 strides", "day_type": "DAY 1", "miles": 6},
-                {"day": "Sun 1/4", "workout": "11 mi Long Run Easy", "day_type": "DAY 2", "miles": 11}
+                {"day": "Mon 12/28", "workout": "5 mi Easy", "day_type": "DAY 1", "miles": 5},
+                {"day": "Tue 12/29", "workout": "7 mi Intervals (2 mi WU + 5x1K @ 4:36-4:46 w/ 400m jog + 1.5 mi CD)", "day_type": "DAY 2", "miles": 7},
+                {"day": "Wed 12/30", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Thu 12/31", "workout": "6 mi Easy + 6 strides", "day_type": "DAY 1", "miles": 6},
+                {"day": "Fri 1/1", "workout": "4 mi Recovery (easy, 9:45+)", "day_type": "DAY 2", "miles": 4},
+                {"day": "Sat 1/2", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Sun 1/3", "workout": "11 mi Long Run: 9 easy + last 2 @ 8:10-8:15 (HMP)", "day_type": "DAY 1", "miles": 11}
             ]
         },
         {
             "week_num": 6,
-            "dates": "Jan 5-11",
-            "total_miles": 35,
-            "num_runs": 4,
-            "phase": "EARLY QUALITY",
+            "dates": "Jan 4-10",
+            "total_miles": 34.5,
+            "num_runs": 5,
+            "phase": "BUILD",
             "workouts": [
-                {"day": "Mon 1/5", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Tue 1/6", "workout": "7 mi Easy + 6 strides", "day_type": "DAY 1", "miles": 7},
-                {"day": "Wed 1/7", "workout": "8 mi Intervals (2 mi WU + 8x800m @ 7:30-7:40 w/ 400m jog + 2 mi CD)", "day_type": "DAY 2", "miles": 8},
-                {"day": "Thu 1/8", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Fri 1/9", "workout": "7 mi Easy", "day_type": "DAY 1", "miles": 7},
-                {"day": "Sat 1/10", "workout": "13 mi Long Run (10 mi easy + 3 mi @ 8:20-8:25)", "day_type": "DAY 2", "miles": 13},
-                {"day": "Sun 1/11", "workout": "REST", "day_type": "DAY 3", "miles": 0}
+                {"day": "Mon 1/4", "workout": "4 mi Recovery (easy, 9:45+)", "day_type": "DAY 2", "miles": 4},
+                {"day": "Tue 1/5", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Wed 1/6", "workout": "7.5 mi Threshold (2 mi WU + 2x2 mi @ 8:05-8:15 w/ 2 min jog + 1 mi CD)", "day_type": "DAY 1", "miles": 7.5},
+                {"day": "Thu 1/7", "workout": "6 mi Easy", "day_type": "DAY 2", "miles": 6},
+                {"day": "Fri 1/8", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Sat 1/9", "workout": "12 mi Long Run: 10 easy + last 2 @ 8:10-8:15 (HMP)", "day_type": "DAY 1", "miles": 12},
+                {"day": "Sun 1/10", "workout": "5 mi Easy, relaxed", "day_type": "DAY 2", "miles": 5}
             ]
         },
         {
             "week_num": 7,
-            "dates": "Jan 12-18",
-            "total_miles": 38,
-            "num_runs": 5,
-            "phase": "TRANSITION QUALITY",
+            "dates": "Jan 11-17",
+            "total_miles": 32,
+            "num_runs": 4,
+            "phase": "BUILD",
             "workouts": [
-                {"day": "Mon 1/12", "workout": "7 mi Easy", "day_type": "DAY 1", "miles": 7},
-                {"day": "Tue 1/13", "workout": "6 mi Easy + 6 strides", "day_type": "DAY 2", "miles": 6},
-                {"day": "Wed 1/14", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Thu 1/15", "workout": "7 mi Tempo (2 mi WU + 4 mi @ 8:05-8:15 + 1 mi CD)", "day_type": "DAY 1", "miles": 7},
-                {"day": "Fri 1/16", "workout": "5 mi Recovery", "day_type": "DAY 2", "miles": 5},
-                {"day": "Sat 1/17", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Sun 1/18", "workout": "13 mi Long Run (11 mi easy + 2 mi @ 8:20-8:25)", "day_type": "DAY 1", "miles": 13}
+                {"day": "Mon 1/11", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Tue 1/12", "workout": "7 mi Easy + 6 strides", "day_type": "DAY 1", "miles": 7},
+                {"day": "Wed 1/13", "workout": "7 mi 5K Effort Check (2 mi WU + 5K hard on flat route + ~2 mi CD). Sets race pace", "day_type": "DAY 2", "miles": 7},
+                {"day": "Thu 1/14", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Fri 1/15", "workout": "5 mi Easy", "day_type": "DAY 1", "miles": 5},
+                {"day": "Sat 1/16", "workout": "13 mi Long Run Easy", "day_type": "DAY 2", "miles": 13},
+                {"day": "Sun 1/17", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0}
             ]
         },
         {
             "week_num": 8,
-            "dates": "Jan 19-25",
-            "total_miles": 40,
+            "dates": "Jan 18-24",
+            "total_miles": 38,
             "num_runs": 5,
-            "phase": "TRANSITION QUALITY",
+            "phase": "PEAK",
             "workouts": [
-                {"day": "Mon 1/19", "workout": "7 mi Easy (MLK Day)", "day_type": "DAY 2", "miles": 7},
-                {"day": "Tue 1/20", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Wed 1/21", "workout": "7 mi Tempo (2 mi WU + 4 mi @ 8:05-8:15 + 1 mi CD)", "day_type": "DAY 1", "miles": 7},
-                {"day": "Thu 1/22", "workout": "5 mi Recovery", "day_type": "DAY 2", "miles": 5},
-                {"day": "Fri 1/23", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Sat 1/24", "workout": "7 mi w/ 4x1 mi @ 8:20-8:25 (2 mi WU + intervals w/ 2 min rest + 1 mi CD)", "day_type": "DAY 1", "miles": 7},
-                {"day": "Sun 1/25", "workout": "14 mi Long Run (12 mi easy + 2 mi @ 8:20-8:25)", "day_type": "DAY 2", "miles": 14}
+                {"day": "Mon 1/18", "workout": "6 mi Easy", "day_type": "DAY 1", "miles": 6},
+                {"day": "Tue 1/19", "workout": "8 mi Threshold (2 mi WU + 3x1.5 mi @ 8:05-8:15 w/ 90s jog + 1 mi CD)", "day_type": "DAY 2", "miles": 8},
+                {"day": "Wed 1/20", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Thu 1/21", "workout": "7 mi Easy + 6 strides", "day_type": "DAY 1", "miles": 7},
+                {"day": "Fri 1/22", "workout": "5 mi Recovery (easy, 9:45+)", "day_type": "DAY 2", "miles": 5},
+                {"day": "Sat 1/23", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Sun 1/24", "workout": "12 mi Long Run: 6 easy + 5 @ 8:10-8:15 (HMP) + 1 easy", "day_type": "DAY 1", "miles": 12}
             ]
         },
         {
             "week_num": 9,
-            "dates": "Jan 26-Feb 1",
-            "total_miles": 34,
-            "num_runs": 4,
-            "phase": "PEAK PHASE",
+            "dates": "Jan 25-31",
+            "total_miles": 40,
+            "num_runs": 5,
+            "phase": "PEAK",
             "workouts": [
-                {"day": "Mon 1/26", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Tue 1/27", "workout": "7 mi Easy + 6 strides", "day_type": "DAY 1", "miles": 7},
-                {"day": "Wed 1/28", "workout": "7 mi Tempo (2 mi WU + 4 mi @ 8:05-8:15 + 1 mi CD)", "day_type": "DAY 2", "miles": 7},
-                {"day": "Thu 1/29", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Fri 1/30", "workout": "6 mi Easy", "day_type": "DAY 1", "miles": 6},
-                {"day": "Sat 1/31", "workout": "14 mi Long Run (10 mi easy + 4 mi @ 8:20-8:25)", "day_type": "DAY 2", "miles": 14},
-                {"day": "Sun 2/1", "workout": "REST", "day_type": "DAY 3", "miles": 0}
+                {"day": "Mon 1/25", "workout": "5 mi Recovery (easy, 9:45+)", "day_type": "DAY 2", "miles": 5},
+                {"day": "Tue 1/26", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Wed 1/27", "workout": "8 mi Intervals (2 mi WU + 6x1K @ 4:36-4:46 w/ 400m jog + 1.5 mi CD)", "day_type": "DAY 1", "miles": 8},
+                {"day": "Thu 1/28", "workout": "7 mi Easy + 6 strides", "day_type": "DAY 2", "miles": 7},
+                {"day": "Fri 1/29", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Sat 1/30", "workout": "14 mi Long Run: 11 easy + last 3 @ 8:10-8:15 (HMP)", "day_type": "DAY 1", "miles": 14},
+                {"day": "Sun 1/31", "workout": "6 mi Easy, relaxed", "day_type": "DAY 2", "miles": 6}
             ]
         },
         {
             "week_num": 10,
-            "dates": "Feb 2-8",
-            "total_miles": 40,
-            "num_runs": 5,
-            "phase": "PEAK PHASE",
+            "dates": "Feb 1-7",
+            "total_miles": 35,
+            "num_runs": 4,
+            "phase": "PEAK",
             "workouts": [
-                {"day": "Mon 2/2", "workout": "6 mi Easy", "day_type": "DAY 1", "miles": 6},
-                {"day": "Tue 2/3", "workout": "6 mi Easy + 4 strides", "day_type": "DAY 2", "miles": 6},
-                {"day": "Wed 2/4", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Thu 2/5", "workout": "7 mi Tempo (2 mi WU + 4 mi @ 8:05-8:15 + 1 mi CD)", "day_type": "DAY 1", "miles": 7},
-                {"day": "Fri 2/6", "workout": "5 mi Recovery", "day_type": "DAY 2", "miles": 5},
-                {"day": "Sat 2/7", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Sun 2/8", "workout": "16 mi PEAK Long Run (12 mi easy + 4 mi @ 8:20-8:25 Goal Pace)", "day_type": "DAY 1", "miles": 16}
+                {"day": "Mon 2/1", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Tue 2/2", "workout": "7 mi Easy + 6 strides", "day_type": "DAY 1", "miles": 7},
+                {"day": "Wed 2/3", "workout": "8 mi Race Pace (2 mi WU + 2x2.5 mi @ 8:10-8:15 w/ 3 min jog + 1 mi CD)", "day_type": "DAY 2", "miles": 8},
+                {"day": "Thu 2/4", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Fri 2/5", "workout": "5 mi Easy", "day_type": "DAY 1", "miles": 5},
+                {"day": "Sat 2/6", "workout": "15 mi Long Run Easy (last 2 @ 8:45-8:55 only if feeling good)", "day_type": "DAY 2", "miles": 15},
+                {"day": "Sun 2/7", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0}
             ]
         },
         {
             "week_num": 11,
-            "dates": "Feb 9-15",
+            "dates": "Feb 8-14",
             "total_miles": 34,
             "num_runs": 5,
-            "phase": "RECOVERY & TRANSITION",
+            "phase": "TAPER",
             "workouts": [
-                {"day": "Mon 2/9", "workout": "6 mi Easy", "day_type": "DAY 2", "miles": 6},
-                {"day": "Tue 2/10", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Wed 2/11", "workout": "6 mi Easy + 6 strides", "day_type": "DAY 1", "miles": 6},
-                {"day": "Thu 2/12", "workout": "6 mi Tune-Up (2 mi WU + 3 mi @ 8:20-8:25 + 1 mi CD)", "day_type": "DAY 2", "miles": 6},
-                {"day": "Fri 2/13", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Sat 2/14", "workout": "5 mi Easy (Valentine's Day)", "day_type": "DAY 1", "miles": 5},
-                {"day": "Sun 2/15", "workout": "11 mi Long Run Easy (9:30-10:00)", "day_type": "DAY 2", "miles": 11}
+                {"day": "Mon 2/8", "workout": "5 mi Easy", "day_type": "DAY 1", "miles": 5},
+                {"day": "Tue 2/9", "workout": "7 mi Threshold (2 mi WU + 4x1 mi @ 8:05-8:15 w/ 60s jog + 1 mi CD)", "day_type": "DAY 2", "miles": 7},
+                {"day": "Wed 2/10", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Thu 2/11", "workout": "6 mi Easy + 6 strides", "day_type": "DAY 1", "miles": 6},
+                {"day": "Fri 2/12", "workout": "4 mi Recovery (easy, 9:45+)", "day_type": "DAY 2", "miles": 4},
+                {"day": "Sat 2/13", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Sun 2/14", "workout": "12 mi Long Run RACE REHEARSAL: 5 easy + 6 @ 8:10-8:15 (HMP) + 1 easy. Race gel and shoes", "day_type": "DAY 1", "miles": 12}
             ]
         },
         {
             "week_num": 12,
-            "dates": "Feb 16-22",
-            "total_miles": 26,
+            "dates": "Feb 15-21",
+            "total_miles": 27,
             "num_runs": 5,
             "phase": "TAPER",
             "workouts": [
-                {"day": "Mon 2/16", "workout": "REST (President's Day)", "day_type": "DAY 3", "miles": 0},
-                {"day": "Tue 2/17", "workout": "5 mi Easy + 4 strides", "day_type": "DAY 1", "miles": 5},
-                {"day": "Wed 2/18", "workout": "5 mi Easy", "day_type": "DAY 2", "miles": 5},
-                {"day": "Thu 2/19", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Fri 2/20", "workout": "5 mi Sharpener (2 mi easy + 2x1 mi @ 8:20-8:25 w/ 2 min rest + 1 mi easy)", "day_type": "DAY 1", "miles": 5},
-                {"day": "Sat 2/21", "workout": "8 mi Long Run Easy", "day_type": "DAY 2", "miles": 8},
-                {"day": "Sun 2/22", "workout": "REST", "day_type": "DAY 3", "miles": 0}
+                {"day": "Mon 2/15", "workout": "4 mi Recovery (easy, 9:45+)", "day_type": "DAY 2", "miles": 4},
+                {"day": "Tue 2/16", "workout": "REST (bike or yoga, last strength session)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Wed 2/17", "workout": "6 mi Sharpener (2 mi WU + 3x1 mi @ 8:10-8:15 w/ 90s jog + 1 mi CD)", "day_type": "DAY 1", "miles": 6},
+                {"day": "Thu 2/18", "workout": "5 mi Easy + 4 strides", "day_type": "DAY 2", "miles": 5},
+                {"day": "Fri 2/19", "workout": "REST (bike or yoga)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Sat 2/20", "workout": "9 mi Long Run Easy", "day_type": "DAY 1", "miles": 9},
+                {"day": "Sun 2/21", "workout": "3 mi Recovery (easy, 9:45+)", "day_type": "DAY 2", "miles": 3}
             ]
         },
         {
             "week_num": 13,
-            "dates": "Feb 23-28",
+            "dates": "Feb 22-28",
             "total_miles": 23.1,
             "num_runs": 4,
             "phase": "RACE WEEK",
             "workouts": [
-                {"day": "Mon 2/23", "workout": "4 mi Easy", "day_type": "DAY 1", "miles": 4},
-                {"day": "Tue 2/24", "workout": "3 mi Easy + 4 strides", "day_type": "DAY 2", "miles": 3},
-                {"day": "Wed 2/25", "workout": "REST", "day_type": "DAY 3", "miles": 0},
-                {"day": "Thu 2/26", "workout": "3 mi Shakeout + 3 strides", "day_type": "DAY 1", "miles": 3},
-                {"day": "Fri 2/27", "workout": "REST (complete rest before race)", "day_type": "DAY 2", "miles": 0},
-                {"day": "Sat 2/28", "workout": "RACE DAY! 13.1 miles - WILMINGTON HALF MARATHON", "day_type": "RACE", "miles": 13.1},
-                {"day": "Sun 3/1", "workout": "REST & CELEBRATE!", "day_type": "REST", "miles": 0}
+                {"day": "Mon 2/22", "workout": "REST (easy spin or yoga)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Tue 2/23", "workout": "5 mi Easy (1.5 easy + 2 @ 8:10-8:15 + 1.5 easy)", "day_type": "DAY 1", "miles": 5},
+                {"day": "Wed 2/24", "workout": "3 mi Easy + 4 strides", "day_type": "DAY 2", "miles": 3},
+                {"day": "Thu 2/25", "workout": "REST (travel / packet pickup)", "day_type": "DAY 3", "miles": 0},
+                {"day": "Fri 2/26", "workout": "2 mi Easy Shakeout + 3 strides", "day_type": "DAY 1", "miles": 2},
+                {"day": "Sat 2/27", "workout": "RACE DAY! 13.1 miles - WILMINGTON HALF MARATHON. A: 1:46-1:47 (8:05-8:10/mi), B: sub-1:48", "day_type": "RACE", "miles": 13.1},
+                {"day": "Sun 2/28", "workout": "REST & CELEBRATE!", "day_type": "REST", "miles": 0}
             ]
         }
     ]
@@ -255,7 +259,7 @@ def load_workout_data():
     """Load saved workout completion data"""
     if USE_FIRESTORE:
         try:
-            workouts_ref = db.collection('workouts')
+            workouts_ref = db.collection(WORKOUTS_COLLECTION)
             docs = workouts_ref.stream()
             data = {}
             for doc in docs:
@@ -277,7 +281,7 @@ def save_workout_data(key, data):
     """Save workout completion data"""
     if USE_FIRESTORE:
         try:
-            db.collection('workouts').document(key).set(data)
+            db.collection(WORKOUTS_COLLECTION).document(key).set(data)
             return True
         except Exception as e:
             print(f"Error saving to Firestore: {e}")
@@ -326,7 +330,7 @@ def log_workout():
     if is_empty:
         if USE_FIRESTORE:
             try:
-                db.collection('workouts').document(key).delete()
+                db.collection(WORKOUTS_COLLECTION).document(key).delete()
                 return jsonify({'success': True, 'deleted': True, 'message': 'Workout data cleared'})
             except Exception as e:
                 print(f"Error deleting workout: {e}")
@@ -515,7 +519,7 @@ def reset_plan():
     try:
         if USE_FIRESTORE:
             # Delete all documents in workouts collection
-            workouts_ref = db.collection('workouts')
+            workouts_ref = db.collection(WORKOUTS_COLLECTION)
             docs = workouts_ref.stream()
             deleted_count = 0
             for doc in docs:
