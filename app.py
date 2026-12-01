@@ -88,8 +88,8 @@ TRAINING_PLAN = {
                 {"day": "Wed 12/16", "workout": "7 mi Threshold (2 mi WU + 4x1 mi @ 8:05-8:15 w/ 60s jog + 1 mi CD)", "day_type": "DAY 1", "miles": 7},
                 {"day": "Thu 12/17", "workout": "6 mi Easy + 6 strides", "day_type": "DAY 2", "miles": 6},
                 {"day": "Fri 12/18", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
-                {"day": "Sat 12/19", "workout": "10 mi Long Run Easy", "day_type": "DAY 1", "miles": 10},
-                {"day": "Sun 12/20", "workout": "3 mi Recovery (easy, 9:45+)", "day_type": "DAY 2", "miles": 3}
+                {"day": "Sat 12/19", "workout": "3 mi Recovery (easy, 9:45+)", "day_type": "DAY 1", "miles": 3},
+                {"day": "Sun 12/20", "workout": "10 mi Long Run Easy", "day_type": "DAY 2", "miles": 10}
             ]
         },
         {
@@ -136,8 +136,8 @@ TRAINING_PLAN = {
                 {"day": "Wed 1/6", "workout": "7.5 mi Threshold (2 mi WU + 2x2 mi @ 8:05-8:15 w/ 2 min jog + 1 mi CD)", "day_type": "DAY 1", "miles": 7.5},
                 {"day": "Thu 1/7", "workout": "6 mi Easy", "day_type": "DAY 2", "miles": 6},
                 {"day": "Fri 1/8", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
-                {"day": "Sat 1/9", "workout": "12 mi Long Run: 10 easy + last 2 @ 8:10-8:15 (HMP)", "day_type": "DAY 1", "miles": 12},
-                {"day": "Sun 1/10", "workout": "5 mi Easy, relaxed", "day_type": "DAY 2", "miles": 5}
+                {"day": "Sat 1/9", "workout": "5 mi Easy, relaxed", "day_type": "DAY 1", "miles": 5},
+                {"day": "Sun 1/10", "workout": "12 mi Long Run: 10 easy + last 2 @ 8:10-8:15 (HMP)", "day_type": "DAY 2", "miles": 12}
             ]
         },
         {
@@ -184,8 +184,8 @@ TRAINING_PLAN = {
                 {"day": "Wed 1/27", "workout": "8 mi Intervals (2 mi WU + 6x1K @ 4:36-4:46 w/ 400m jog + 1.5 mi CD)", "day_type": "DAY 1", "miles": 8},
                 {"day": "Thu 1/28", "workout": "7 mi Easy + 6 strides", "day_type": "DAY 2", "miles": 7},
                 {"day": "Fri 1/29", "workout": "REST (bike 45 min, yoga or strength)", "day_type": "DAY 3", "miles": 0},
-                {"day": "Sat 1/30", "workout": "14 mi Long Run: 11 easy + last 3 @ 8:10-8:15 (HMP)", "day_type": "DAY 1", "miles": 14},
-                {"day": "Sun 1/31", "workout": "6 mi Easy, relaxed", "day_type": "DAY 2", "miles": 6}
+                {"day": "Sat 1/30", "workout": "6 mi Easy, relaxed", "day_type": "DAY 1", "miles": 6},
+                {"day": "Sun 1/31", "workout": "14 mi Long Run: 11 easy + last 3 @ 8:10-8:15 (HMP)", "day_type": "DAY 2", "miles": 14}
             ]
         },
         {
@@ -232,8 +232,8 @@ TRAINING_PLAN = {
                 {"day": "Wed 2/17", "workout": "6 mi Sharpener (2 mi WU + 3x1 mi @ 8:10-8:15 w/ 90s jog + 1 mi CD)", "day_type": "DAY 1", "miles": 6},
                 {"day": "Thu 2/18", "workout": "5 mi Easy + 4 strides", "day_type": "DAY 2", "miles": 5},
                 {"day": "Fri 2/19", "workout": "REST (bike or yoga)", "day_type": "DAY 3", "miles": 0},
-                {"day": "Sat 2/20", "workout": "9 mi Long Run Easy", "day_type": "DAY 1", "miles": 9},
-                {"day": "Sun 2/21", "workout": "3 mi Recovery (easy, 9:45+)", "day_type": "DAY 2", "miles": 3}
+                {"day": "Sat 2/20", "workout": "3 mi Recovery (easy, 9:45+)", "day_type": "DAY 1", "miles": 3},
+                {"day": "Sun 2/21", "workout": "9 mi Long Run Easy", "day_type": "DAY 2", "miles": 9}
             ]
         },
         {
