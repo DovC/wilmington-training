@@ -34,6 +34,118 @@ except Exception as e:
     USE_FIRESTORE = False
     LOCAL_DATA = {}
 
+# ---------------------------------------------------------------------------
+# Passcode lock
+# The app is on a public URL, so every page and API call requires a passcode.
+# The passcode (hashed) and the session signing key live in Firestore, never in
+# this public repo. On first visit after deploy, the app asks you to create one.
+# ---------------------------------------------------------------------------
+import secrets
+from datetime import timedelta
+from flask import session, redirect, Response
+from werkzeug.security import generate_password_hash, check_password_hash
+
+CONFIG_REF = db.collection('app_config').document('auth') if USE_FIRESTORE else None
+MAX_FAILS = 10
+LOCKOUT_SEC = 15 * 60
+
+def _auth_config():
+    snap = CONFIG_REF.get()
+    cfg = snap.to_dict() if snap.exists else {}
+    if 'secret_key' not in cfg:
+        cfg['secret_key'] = secrets.token_hex(32)
+        CONFIG_REF.set(cfg, merge=True)
+    return cfg
+
+if USE_FIRESTORE:
+    try:
+        app.secret_key = _auth_config()['secret_key']
+    except Exception as e:
+        print(f"Auth config unavailable: {e}")
+        app.secret_key = secrets.token_hex(32)
+else:
+    app.secret_key = os.getenv('FLASK_SECRET_KEY', 'local-dev-only')
+
+app.config.update(
+    SESSION_COOKIE_SECURE=USE_FIRESTORE,   # HTTPS in production
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE='Lax',         # still sent when Strava redirects back
+    PERMANENT_SESSION_LIFETIME=timedelta(days=365),
+)
+
+LOGIN_PAGE = """<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wilmington Training</title><script src="https://cdn.tailwindcss.com"></script></head>
+<body class="min-h-screen bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center p-6">
+<form method="post" action="/login" class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-sm space-y-4">
+  <h1 class="text-2xl font-bold text-gray-900">&#127939; Wilmington Training</h1>
+  <p class="text-gray-600 text-sm">{intro}</p>
+  <input name="passcode" type="password" autocomplete="{ac}" autofocus required minlength="{minlen}"
+    placeholder="Passcode" class="w-full border border-gray-300 rounded-lg px-4 py-3 text-lg">
+  {confirm}
+  {error}
+  <button class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg py-3">{button}</button>
+  <p class="text-xs text-gray-400">This device stays unlocked for a year.</p>
+</form></body></html>"""
+
+def _login_page(setup, error=''):
+    return LOGIN_PAGE.format(
+        intro='Create a passcode to lock your training app. You will enter it once per device.' if setup
+              else 'Enter your passcode.',
+        ac='new-password' if setup else 'current-password',
+        minlen=6 if setup else 1,
+        confirm='<input name="confirm" type="password" autocomplete="new-password" required placeholder="Confirm passcode" class="w-full border border-gray-300 rounded-lg px-4 py-3 text-lg">' if setup else '',
+        error=f'<p class="text-red-600 text-sm">{error}</p>' if error else '',
+        button='Create passcode' if setup else 'Unlock',
+    )
+
+@app.before_request
+def require_passcode():
+    if not USE_FIRESTORE:
+        return None  # local development
+    if request.path in ('/login',) or session.get('authed'):
+        return None
+    if request.path.startswith('/api/'):
+        return jsonify({'error': 'Locked. Reload the page and enter your passcode.'}), 401
+    return redirect('/login')
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if not USE_FIRESTORE:
+        return redirect('/')
+    cfg = _auth_config()
+    setup = 'passcode_hash' not in cfg
+    if request.method == 'GET':
+        return _login_page(setup)
+    now = datetime.now().timestamp()
+    if cfg.get('locked_until', 0) > now:
+        return _login_page(setup, 'Too many tries. Wait 15 minutes and try again.'), 429
+    code = request.form.get('passcode', '')
+    if setup:
+        if len(code) < 6:
+            return _login_page(True, 'Use at least 6 characters.'), 400
+        if code != request.form.get('confirm', ''):
+            return _login_page(True, "Those didn't match. Try again."), 400
+        CONFIG_REF.set({'passcode_hash': generate_password_hash(code), 'fails': 0}, merge=True)
+    elif check_password_hash(cfg['passcode_hash'], code):
+        CONFIG_REF.set({'fails': 0, 'locked_until': 0}, merge=True)
+    else:
+        fails = cfg.get('fails', 0) + 1
+        update = {'fails': fails}
+        if fails >= MAX_FAILS:
+            update.update({'fails': 0, 'locked_until': now + LOCKOUT_SEC})
+        CONFIG_REF.set(update, merge=True)
+        return _login_page(False, 'Wrong passcode.'), 401
+    session.permanent = True
+    session['authed'] = True
+    return redirect('/')
+
+@app.route('/logout')
+def logout():
+    session.clear()
+    return redirect('/login')
+
+
 # Each season's logged workouts live in their own Firestore collection,
 # so last season's logs stay intact and don't appear on the new plan.
 WORKOUTS_COLLECTION = os.getenv('WORKOUTS_COLLECTION', 'workouts_2027')
