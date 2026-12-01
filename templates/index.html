@@ -283,6 +283,43 @@
         let currentView = 'calendar';
         let currentWorkoutDate = null;
         let currentStats = null;  // Store stats globally for chart access
+        let stravaNotes = {};      // Strava Private Notes by date (YYYY-MM-DD)
+
+        // "Tue 12/1" -> "2026-12-01" (season runs Nov 2026 - Feb 2027)
+        function dayToIso(dayStr) {
+            const m = dayStr.match(/(\d+)\/(\d+)/);
+            if (!m) return null;
+            const year = parseInt(m[1]) >= 11 ? '2026' : '2027';
+            return `${year}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+        }
+
+        function escapeHtml(t) {
+            return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        const FEEL_LABELS = {1: 'Awful', 2: 'Rough', 3: 'OK', 4: 'Good', 5: 'Great'};
+
+        // Notes block for a day: Strava Private Notes, newest content wins
+        function notesHtml(dayStr) {
+            const list = stravaNotes[dayToIso(dayStr)] || [];
+            if (!list.length) return '';
+            return list.map(n => `
+                <div class="mt-2 text-xs bg-white bg-opacity-70 border border-gray-200 rounded p-2 text-left">
+                    <div class="font-semibold text-gray-700">📝 ${escapeHtml(n.type === 'Run' ? 'Note' : (n.type || 'Note'))}${n.feel ? ` · Feel ${n.feel}/5 (${FEEL_LABELS[n.feel]})` : ''}</div>
+                    <div class="text-gray-700 whitespace-pre-line">${escapeHtml(n.note)}</div>
+                </div>`).join('');
+        }
+
+        async function syncStravaNotes(force = false) {
+            try {
+                const r = await fetch('/api/strava/notes' + (force ? '?force=1' : ''));
+                const data = await r.json();
+                stravaNotes = data.notes || {};
+                renderView();
+            } catch (e) {
+                console.error('Error syncing Strava notes:', e);
+            }
+        }
 
         // Initialize the training plan
         async function initializePlan() {
@@ -301,11 +338,19 @@
                 updateStats(currentStats);
                 
                 renderView();
+
+                // Pull in Strava Private Notes (including ones added later in the day)
+                syncStravaNotes();
             } catch (error) {
                 console.error('Error initializing plan:', error);
                 alert('Error loading training plan. Please try again.');
             }
         }
+
+        // Coming back to the app (e.g., after adding a note in Strava) re-syncs notes
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && trainingPlan) syncStravaNotes();
+        });
 
         // Reset all workout data (QA/testing)
         async function resetPlan() {
@@ -458,6 +503,7 @@
                                 </div>
                                 ${currentMiles > 0 ? `<div class="text-xs text-indigo-600 font-bold mt-2">${currentMiles} mi</div>` : ''}
                                 ${paceInfo}
+                                ${notesHtml(workout.day)}
                                 ${isCompleted && workoutData.actual_miles ? `
                                     <div class="text-xs text-green-700 mt-2 font-semibold">
                                         ✓ ${workoutData.actual_miles} mi logged
@@ -578,6 +624,7 @@
                                 ${isModified ? '<span class="text-orange-600 font-semibold text-xs">MODIFIED:</span><br>' : ''}
                                 ${currentWorkout}
                                 ${isModified ? `<br><span class="text-xs text-gray-500">Original: ${workout.workout}</span>` : ''}
+                                ${notesHtml(workout.day)}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${currentMiles || '-'}</td>
                             <td class="px-6 py-4 whitespace-nowrap">

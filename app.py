@@ -692,6 +692,78 @@ def strava_check_auth():
         print(f"Error checking Strava auth: {e}")
         return jsonify({'authorized': False, 'error': str(e)})
 
+NOTES_COLLECTION = os.getenv('NOTES_COLLECTION', 'strava_notes_2027')
+NOTES_SYNC_DAYS = int(os.getenv('NOTES_SYNC_DAYS', '7'))
+NOTES_MIN_INTERVAL_SEC = 300  # Strava rate limits: sync at most every 5 minutes
+
+def _parse_feel(text):
+    """Pull a 1-5 'Feel' score out of a note, e.g. 'Feel 3' or 'feel: 4'."""
+    import re
+    m = re.search(r'\bfeel\s*[:=-]?\s*([1-5])\b', text or '', re.IGNORECASE)
+    return int(m.group(1)) if m else None
+
+def _load_notes():
+    notes = {}
+    for doc in db.collection(NOTES_COLLECTION).stream():
+        if doc.id == '_meta':
+            continue
+        d = doc.to_dict()
+        notes.setdefault(d['date'], []).append(d)
+    return notes
+
+@app.route('/api/strava/notes')
+def strava_notes():
+    """Sync Strava Private Notes for the last few days, then return all saved notes by date.
+
+    Strava is the source of truth: whatever the private note says now replaces
+    the saved copy, so notes added or edited later in the day come through.
+    """
+    if not USE_FIRESTORE:
+        return jsonify({'notes': {}, 'synced': False})
+    synced = False
+    try:
+        meta_ref = db.collection(NOTES_COLLECTION).document('_meta')
+        meta = meta_ref.get()
+        last = meta.to_dict().get('last_sync', 0) if meta.exists else 0
+        force = request.args.get('force') == '1'
+        if force or datetime.now().timestamp() - last > NOTES_MIN_INTERVAL_SEC:
+            token = get_valid_strava_token()
+            if token:
+                headers = {'Authorization': f'Bearer {token}'}
+                after = int(datetime.now().timestamp()) - NOTES_SYNC_DAYS * 86400
+                r = requests.get(f'{STRAVA_API_BASE}/athlete/activities', headers=headers,
+                                 params={'after': after, 'per_page': 50})
+                r.raise_for_status()
+                for a in r.json():
+                    # Private notes only come back on the full activity
+                    d = requests.get(f"{STRAVA_API_BASE}/activities/{a['id']}", headers=headers)
+                    if d.status_code != 200:
+                        continue
+                    act = d.json()
+                    note = (act.get('private_note') or '').strip()
+                    ref = db.collection(NOTES_COLLECTION).document(str(a['id']))
+                    if note:
+                        ref.set({
+                            'activity_id': a['id'],
+                            'date': a['start_date_local'][:10],
+                            'name': a.get('name', ''),
+                            'type': a.get('sport_type') or a.get('type', ''),
+                            'note': note,
+                            'feel': _parse_feel(note),
+                            'synced_at': datetime.now().isoformat(),
+                        })
+                    else:
+                        ref.delete()  # note was cleared in Strava
+                meta_ref.set({'last_sync': datetime.now().timestamp()})
+                synced = True
+        return jsonify({'notes': _load_notes(), 'synced': synced})
+    except Exception as e:
+        print(f"Error syncing Strava notes: {e}")
+        try:
+            return jsonify({'notes': _load_notes(), 'synced': False, 'error': str(e)})
+        except Exception:
+            return jsonify({'notes': {}, 'synced': False, 'error': str(e)})
+
 @app.route('/api/strava/activities/<date>')
 def get_strava_activities(date):
     """Get Strava activities for a specific date (YYYY-MM-DD)"""

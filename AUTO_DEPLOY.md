@@ -17,3 +17,10 @@ For a new season: update `TRAINING_PLAN` in `app.py`, the header and paces in
 `templates/index.html`, and change the default collection name.
 
 The manual `deploy.sh` in Cloud Shell still works as a backup.
+
+## Strava Private Notes
+On page load (and when you switch back to the tab) the app pulls Private Notes
+from your last 7 days of Strava activities and shows them on each day. Strava is
+the source of truth: edit or clear a note in Strava and the app follows.
+Write "Feel 1-5" anywhere in a note (e.g. "Feel 3, legs heavy") to tag the day.
+Notes are stored in Firestore collection `strava_notes_2027`.
