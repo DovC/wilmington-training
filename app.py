@@ -6,6 +6,9 @@ import os
 from dotenv import load_dotenv
 import requests
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
+
+LOCAL_TZ = ZoneInfo(os.getenv('LOCAL_TZ', 'America/New_York'))
 
 # Load environment variables
 load_dotenv()
@@ -574,6 +577,12 @@ def get_valid_strava_token():
             }
             
             response = requests.post(STRAVA_TOKEN_URL, data=refresh_data)
+            if response.status_code in (400, 401):
+                # Strava rejected the saved login (revoked or stale). Forget it so
+                # the app shows "Connect Strava" instead of a false "connected".
+                print(f"Strava refresh rejected ({response.status_code}): {response.text}")
+                db.collection('strava_tokens').document('user_token').delete()
+                return None
             response.raise_for_status()
             new_tokens = response.json()
             
@@ -669,13 +678,16 @@ def strava_check_auth():
             return jsonify({'authorized': False, 'message': 'Firestore not available'})
         
         token_doc = db.collection('strava_tokens').document('user_token').get()
-        if token_doc.exists:
-            token_data = token_doc.to_dict()
-            return jsonify({
-                'authorized': True,
-                'athlete_name': token_data.get('athlete_name', 'Unknown')
-            })
-        return jsonify({'authorized': False})
+        if not token_doc.exists:
+            return jsonify({'authorized': False})
+        token_data = token_doc.to_dict()
+        # Only report "connected" if the saved login still works (refreshing it if needed)
+        if not get_valid_strava_token():
+            return jsonify({'authorized': False})
+        return jsonify({
+            'authorized': True,
+            'athlete_name': token_data.get('athlete_name', 'Unknown')
+        })
     except Exception as e:
         print(f"Error checking Strava auth: {e}")
         return jsonify({'authorized': False, 'error': str(e)})
@@ -690,7 +702,9 @@ def get_strava_activities(date):
     
     try:
         # Parse date
-        target_date = datetime.strptime(date, '%Y-%m-%d')
+        # Use the runner's local day (Eastern), not the server's UTC day,
+        # so evening runs land on the right date
+        target_date = datetime.strptime(date, '%Y-%m-%d').replace(tzinfo=LOCAL_TZ)
         
         # Get start and end of day (Unix timestamps)
         start_of_day = target_date.replace(hour=0, minute=0, second=0)
