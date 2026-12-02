@@ -31,3 +31,9 @@ Every page and API call requires a passcode. It's stored hashed in Firestore
 To reset a forgotten passcode: in Firestore, delete the `passcode_hash` field of
 `app_config/auth`; the next visit asks you to create a new one. `/logout` locks
 the current device. 10 wrong tries locks login for 15 minutes.
+
+## Coach access (Claude)
+`/api/coach/notes?key=...` gives Claude a read-only view of Strava Private Notes
+(synced fresh) and app logs. Approved by Dov on 2026-12-02. Only a hash of the key
+is in this repo. To revoke, set COACH_KEY_SHA256 on Cloud Run to any other value.
+Nothing else in the app is reachable with this key.

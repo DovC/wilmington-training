@@ -103,7 +103,7 @@ def _login_page(setup, error=''):
 def require_passcode():
     if not USE_FIRESTORE:
         return None  # local development
-    if request.path in ('/login',) or session.get('authed'):
+    if request.path in ('/login', '/api/coach/notes') or session.get('authed'):
         return None
     if request.path.startswith('/api/'):
         return jsonify({'error': 'Locked. Reload the page and enter your passcode.'}), 401
@@ -875,6 +875,33 @@ def strava_notes():
             return jsonify({'notes': _load_notes(), 'synced': False, 'error': str(e)})
         except Exception:
             return jsonify({'notes': {}, 'synced': False, 'error': str(e)})
+
+# ---------------------------------------------------------------------------
+# Coach access: read-only view of notes and logs for Claude, using a key.
+# Only a SHA-256 hash of the key is in this repo. To revoke, change the hash
+# (or set COACH_KEY_SHA256 on Cloud Run to override it).
+# ---------------------------------------------------------------------------
+import hashlib, hmac
+COACH_KEY_SHA256 = os.getenv('COACH_KEY_SHA256', 'fd30e4ccd3b168479f22026d189c80b6d057296b5f3364fcbef066531cecefff')
+
+@app.route('/api/coach/notes')
+def coach_notes():
+    key = request.args.get('key', '')
+    if not key or not hmac.compare_digest(hashlib.sha256(key.encode()).hexdigest(), COACH_KEY_SHA256):
+        return jsonify({'error': 'Not authorized'}), 401
+    # Pull the latest private notes from Strava first
+    with app.test_request_context('/api/strava/notes?force=1'):
+        notes = strava_notes().get_json().get('notes', {})
+    logs = {}
+    for key_, v in load_workout_data().items():
+        logs[key_] = {k: v.get(k) for k in ('completed', 'actual_miles', 'actual_pace', 'duration', 'notes',
+                                            'modified_workout', 'modified_miles', 'modification_reason') if v.get(k)}
+    lines = []
+    for date in sorted(notes):
+        for n in notes[date]:
+            feel = f" | Feel {n['feel']}/5" if n.get('feel') else ''
+            lines.append(f"{date} | {n.get('type','')} | {n.get('name','')}{feel} | {n['note']}")
+    return jsonify({'private_notes_text': '\n'.join(lines), 'private_notes': notes, 'app_logs': logs})
 
 @app.route('/api/strava/activities/<date>')
 def get_strava_activities(date):
